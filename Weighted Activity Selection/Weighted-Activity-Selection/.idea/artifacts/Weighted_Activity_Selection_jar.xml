@@ -1,0 +1,9 @@
+<component name="ArtifactManager">
+  <artifact type="jar" name="Weighted-Activity-Selection:jar">
+    <output-path>$PROJECT_DIR$/out/artifacts/Weighted_Activity_Selection_jar</output-path>
+    <root id="archive" name="Weighted-Activity-Selection.jar">
+      <element id="module-output" name="Weighted-Activity-Selection" />
+      <element id="module-source" name="Weighted-Activity-Selection" />
+    </root>
+  </artifact>
+</component>
