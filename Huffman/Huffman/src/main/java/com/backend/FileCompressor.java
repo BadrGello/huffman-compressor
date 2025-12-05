@@ -29,7 +29,7 @@ public class FileCompressor {
         encoder.encode(root);
 //        encoder.printCodeMap(); // correct
         HashMap<Symbol, String> codeMap = encoder.getCodeMap();
-        writeFile(codeMap);
+        writeFile(codeMap, root);
         long endTime = System.currentTimeMillis();
         printStatistics(startTime, endTime);
     }
@@ -62,6 +62,10 @@ public class FileCompressor {
             // Arrays.copyOf handles the padding if the size > buffer.size
             while ((readBytesCount = bis.read(buffer)) != -1){
 
+//                if (readBytesCount < n) {
+//                    Arrays.fill(buffer, readBytesCount, n, (byte)0);
+//                }
+
                 Symbol symbol = new Symbol(Arrays.copyOf(buffer, n), readBytesCount);
                 freqMap.addSymbol(symbol);
             }
@@ -71,7 +75,7 @@ public class FileCompressor {
         }
     }
 
-    private void writeFile(HashMap<Symbol, String> codeMap){
+    private void writeFile(HashMap<Symbol, String> codeMap, Node root){
         // need to write a dictionary (header).
         // need to include some more info
         // the last chunk of data?
@@ -80,40 +84,57 @@ public class FileCompressor {
                 BufferedInputStream bis = new BufferedInputStream(new FileInputStream(filePathIn))
         ){
 
-            // 1 : Write the header, write: n, number of symbols, symbol(i).length, symbol(i).bytes, symbol(i).freq
+            // 1 : Write the header -> write: n, number of symbols (all not just unique), tree
             DataOutputStream dos = new DataOutputStream(bos);
-            dos.writeInt(n); // number of bytes to read per symbol
-            dos.writeInt(freqMap.getFreqMap().size()); // number of symbols in the file
-            for (Map.Entry<Symbol, Long> entry : freqMap.getFreqMap().entrySet()){
-                Symbol symbol = entry.getKey();
-                // write the number of bytes per symbol to handle the case of partial symbols (length < n)
-                dos.writeInt(symbol.getLength());
-                dos.write(symbol.getBytes());
-                dos.writeLong(entry.getValue());
-            }
+
+            dos.writeInt(n);
+            dos.writeLong(root.getFreq());
+            dos.flush();
 
             BitWriter bitWriter = new BitWriter(bos);
+
+            writeTree(root, bitWriter);
+
+            // 2 : write the actual coded data
             byte[] buffer = new byte[n];
             int readBytesCount;
 
-            // read up until the buffer is filled, what if we're at the last chunk?
             while ((readBytesCount = bis.read(buffer)) != -1) {
-                Symbol symbol;
-                symbol = new Symbol(Arrays.copyOf(buffer, n), readBytesCount);
+                // pad with zeroes if we're at the last chunk
+//                if (readBytesCount < n) Arrays.fill(buffer, readBytesCount, n, (byte)0);
+
+                Symbol symbol = new Symbol(Arrays.copyOf(buffer, n), readBytesCount);
                 String code = codeMap.get(symbol);
 
-                // This error shouldn't happen unless we read a file and write the compressed file from a different path
-                if (code == null){
-                    throw new RuntimeException("Symbol not found in dictionary: " + symbol.toString());
-                }
-
+                // this shouldn't happen but still
+                if (code == null) throw new RuntimeException("Symbol not found");
                 bitWriter.writeCode(code);
             }
-
             bitWriter.close();
         }
         catch (Exception e){
             System.out.println("Error reading file: " + e.getMessage());
+            throw new RuntimeException(e);
+        }
+    }
+
+    private void writeTree(Node node, BitWriter writer) throws IOException {
+        if (node.isLeaf()) {
+            // mark the leaf node with 1
+            writer.writeBit('1');
+
+            writer.writeInt(node.getSymbol().getLength());
+
+            byte[] bytes = node.getSymbol().getBytes();
+            for (byte b : bytes) {
+                writer.writeByte(b);
+            }
+
+        } else {
+            // mark the internal node with 0
+            writer.writeBit('0');
+            writeTree(node.getLeft(), writer);
+            writeTree(node.getRight(), writer);
         }
     }
 

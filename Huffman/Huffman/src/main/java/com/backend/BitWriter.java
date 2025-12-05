@@ -22,7 +22,7 @@ public class BitWriter implements AutoCloseable {
         }
     }
 
-    private void writeBit(char bit) throws IOException{
+    public void writeBit(char bit) throws IOException{
 
         currentByte  = currentByte << 1;
         currentByte = currentByte | (bit == '1' ? 1 : 0);
@@ -32,6 +32,19 @@ public class BitWriter implements AutoCloseable {
             outputStream.write(currentByte);
             currentByte = 0;
             bitsFilled = 0;
+        }
+    }
+
+    public void writeByte(byte byteToWrite) throws IOException{
+        for (int i=7; i>=0; i--){
+            int bit = (byteToWrite >> i) & 1;
+            writeBit(bit == 1 ? '1' : '0');
+        }
+    }
+
+    public void writeInt(int value) throws IOException {
+        for (int i = 31; i >= 0; i--) {
+            writeBit(((value >> i) & 1) == 1 ? '1' : '0');
         }
     }
 

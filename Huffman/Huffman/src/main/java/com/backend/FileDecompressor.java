@@ -39,57 +39,60 @@ public class FileDecompressor {
                 BufferedOutputStream bos = new BufferedOutputStream(new FileOutputStream(filePathOut));
         ){
 
-            // 1 : Read the header, read: n, number of symbols, symbol(i).length, symbol(i).bytes, symbol(i).freq
+            // 1 : Read the header -> read: n, number of symbols, tree
             DataInputStream dis = new DataInputStream(bis);
 
             this.n = dis.readInt();
-            int symbolsCount = dis.readInt();
+            long totalSymbols = dis.readLong();
 
-            for (int i = 0; i < symbolsCount; i++){
-                int symbolLength = dis.readInt();
-                byte[] symbolBytes = new byte[n];
-                dis.readFully(symbolBytes); // since where padding, we need to read whole n bytes
-                Symbol symbol = new Symbol(symbolBytes, symbolLength);
-                long freq = dis.readLong();
-                this.freqMap.addSymbolCount(symbol, freq);
-            }
-
-            TreeBuilder tb = new TreeBuilder(this.freqMap.getFreqMap());
-            tb.buildTree();
-            Node root = tb.getRoot();
-
-            // 2 : we traverse the file bit by bit and with doing so, traverse the tree, until we hit a leaf, then we know the symbol
-            long totalSymbols = root.getFreq();
-            long totalWrittenSymbols = 0L;
             BitReader bitReader = new BitReader(bis);
+            Node root = readTree(bitReader);
+
+            // 2 : Read the actual data
             Node currentNode = root;
+
+            long totalWrittenSymbols = 0L;
 
             while (totalWrittenSymbols < totalSymbols){
                 int bit = bitReader.readBit();
+                if (bit == -1) break;
 
-                // again, this should not happen
-                if (bit == -1){
-                    throw new IOException("Error reading file");
-                }
-
-                if (bit == 1){
-                    currentNode = currentNode.getRight();
-                }
-                else {
-                    currentNode = currentNode.getLeft();
-                }
+                if (bit == 1) currentNode = currentNode.getRight();
+                else currentNode = currentNode.getLeft();
 
                 if (currentNode.isLeaf()){
                     Symbol symbol = currentNode.getSymbol();
-                    byte[] bytes = symbol.getBytes();
-                    bos.write(bytes, 0, symbol.getLength()); // we write up until the real length not the padded length of bytes
+                    bos.write(symbol.getBytes(), 0, symbol.getLength());
                     totalWrittenSymbols++;
                     currentNode = root;
                 }
-
             }
+
         } catch (Exception e){
             System.out.println("Error reading file: " + e.getMessage());
+            throw new RuntimeException(e);
+        }
+    }
+
+    private Node readTree(BitReader reader) throws IOException {
+        int bit = reader.readBit();
+
+        if (bit == 1) {
+            // the data after this bit is the symbol data
+            int len = reader.readInt();
+            byte[] bytes = new byte[n];
+
+            for(int i=0; i<n; i++) {
+                bytes[i] = reader.readByte();
+            }
+
+            Symbol symbol = new Symbol(bytes, len);
+
+            return new Node(0, symbol, 0);
+        } else {
+            Node left = readTree(reader);
+            Node right = readTree(reader);
+            return new Node(left, right, 0, 0);
         }
     }
 }

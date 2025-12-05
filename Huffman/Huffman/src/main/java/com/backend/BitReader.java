@@ -25,6 +25,22 @@ public class BitReader implements AutoCloseable{
         return (currentByte >> bitsRemain) & 1;
     }
 
+    public byte readByte() throws IOException{
+        int byteRead = 0;
+        for (int i = 0; i < 8; i++) {
+            int bit = readBit();
+            byteRead = (byteRead << 1) | bit;
+        }
+        return (byte) byteRead;
+    }
+    // In BitReader
+    public int readInt() throws IOException {
+        int val = 0;
+        for (int i = 0; i < 32; i++) {
+            val = (val << 1) | readBit();
+        }
+        return val;
+    }
     @Override
     public void close() throws IOException {
         inputStream.close();
