@@ -19,7 +19,18 @@ public class FileDecompressor {
 
 
     public void decompressFile(){
+        long startTime = System.currentTimeMillis();
         writeUncompressedFile();
+        long endTime = System.currentTimeMillis();
+        printStatistics(startTime, endTime);
+    }
+
+    private void printStatistics(long startTime, long endTime) {
+        System.out.println("---------------------------------------");
+        System.out.println("Decompression Complete!");
+        System.out.println("Output File: " + filePathOut);
+        System.out.println("Time taken: " + (endTime - startTime) + " ms");
+        System.out.println("---------------------------------------");
     }
 
     private void writeUncompressedFile(){
@@ -77,7 +88,6 @@ public class FileDecompressor {
                 }
 
             }
-            System.out.println("Decompression Complete.");
         } catch (Exception e){
             System.out.println("Error reading file: " + e.getMessage());
         }

@@ -19,6 +19,7 @@ public class FileCompressor {
     }
 
     public void compressFile(){
+        long startTime = System.currentTimeMillis();
         readFile();
 //        freqMap.printFreqMap(); // correct
         TreeBuilder tb = new TreeBuilder(freqMap.getFreqMap());
@@ -29,6 +30,27 @@ public class FileCompressor {
 //        encoder.printCodeMap(); // correct
         HashMap<Symbol, String> codeMap = encoder.getCodeMap();
         writeFile(codeMap);
+        long endTime = System.currentTimeMillis();
+        printStatistics(startTime, endTime);
+    }
+
+    private void printStatistics(long startTime, long endTime) {
+        File original = new File(filePathIn);
+        File compressed = new File(filePathOut);
+
+        long originalSize = original.length();
+        long compressedSize = compressed.length();
+        double ratio = (double) compressedSize / originalSize;
+        long duration = endTime - startTime;
+
+        System.out.println("---------------------------------------");
+        System.out.println("Compression Complete!");
+        System.out.println("Output File: " + compressed.getAbsolutePath());
+        System.out.println("Time taken: " + duration + " ms");
+        System.out.println("Original Size: " + originalSize + " bytes");
+        System.out.println("Compressed Size: " + compressedSize + " bytes");
+        System.out.printf("Compression Ratio: %.4f (%.2f%%)\n", ratio, (ratio * 100));
+        System.out.println("---------------------------------------");
     }
 
     // Build the frequency map from the file
@@ -89,7 +111,6 @@ public class FileCompressor {
             }
 
             bitWriter.close();
-            System.out.println("File compressed successfully!");
         }
         catch (Exception e){
             System.out.println("Error reading file: " + e.getMessage());
