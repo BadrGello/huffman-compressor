@@ -11,11 +11,11 @@ public class Symbol {
         this.length = length;
     }
 
-    public byte[] getSymbol(){
-        return symbol;
+    public byte[] getBytes(){
+        return this.symbol;
     }
     public int getLength(){
-        return length;
+        return this.length;
     }
 
     // To check equality of 2 symbols ( "ABS" == "ABS" ? )
@@ -29,7 +29,12 @@ public class Symbol {
 
     @Override
     public int hashCode(){
-        return Arrays.hashCode(symbol);
+        return Arrays.hashCode(this.symbol);
+    }
+
+    @Override
+    public String toString(){
+        return new String(this.symbol);
     }
 
 

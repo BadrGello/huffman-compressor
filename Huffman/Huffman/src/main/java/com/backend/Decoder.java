@@ -1,4 +1,4 @@
 package com.backend;
 
-public class Decode {
+public class Decoder {
 }

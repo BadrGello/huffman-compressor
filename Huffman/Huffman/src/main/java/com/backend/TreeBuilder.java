@@ -26,12 +26,13 @@ public class TreeBuilder {
         // leaves
         for (Symbol symbol : freqMap.keySet()){
             Node leaf = new Node(freqMap.get(symbol), symbol, idCounter++);
+            pq.add(leaf);
         }
 
         if (symbolsCount == 1){
             Node left = pq.poll();
             this.root = new Node(left, null, left.getFreq(), idCounter++);
-
+            return;
         }
 
         for (int i = 0; i < symbolsCount - 1; i++){
