@@ -17,8 +17,6 @@ import java.io.File;
 import java.util.HashMap;
 
 public class Main {
-    private static final String id = "";
-
     public static void main(String[] args) {
 
         String command = args[0];
@@ -31,7 +29,7 @@ public class Main {
             String fileName = inFile.getName();
             String parentDir = inFile.getParent();
 
-            String outName = id + "." + n + "." + fileName + ".hc";
+            String outName = n + "." + fileName + ".hc";
             String filePathOut;
 
             if (parentDir != null) {

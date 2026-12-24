@@ -36,14 +36,14 @@ public class FileHelper {
         }
     }
 
-    public void writeFile(Path inputPath, long maxWeight, String id) throws IOException {
+    public void writeFile(Path inputPath, long maxWeight) throws IOException {
 
         String fileName = inputPath.getFileName().toString();
         String base = fileName.contains(".")
                 ? fileName.substring(0, fileName.lastIndexOf('.'))
                 : fileName;
 
-        String outName = base + "_" + id + ".out";
+        String outName = base + ".out";
 
         Path outPath = inputPath.getParent().resolve(outName);
 
